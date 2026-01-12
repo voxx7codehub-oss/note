@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Unsent Love 💔</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  min-height:100vh;
+  background:radial-gradient(circle at top, #3a1c71, #000015);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:'Poppins',sans-serif;
+  color:#fff;
+  overflow:hidden;
+}
+
+.container{
+  width:92%;
+  max-width:520px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(22px);
+  border-radius:26px;
+  padding:26px;
+  box-shadow:0 0 50px rgba(200,120,255,0.25);
+  z-index:2;
+}
+
+h1{
+  font-family:'Pacifico',cursive;
+  text-align:center;
+  color:#e7b6ff;
+  text-shadow:0 0 12px rgba(231,182,255,0.6);
+}
+
+.sub{text-align:center;font-size:13px;opacity:.85;margin-bottom:16px;}
+
+input,textarea{
+  width:100%;
+  background:rgba(255,255,255,0.12);
+  border:none;
+  outline:none;
+  border-radius:16px;
+  padding:12px;
+  color:#fff;
+  margin-top:12px;
+}
+
+textarea{resize:none;height:95px;}
+
+button{
+  width:100%;
+  margin-top:14px;
+  padding:14px;
+  border:none;
+  border-radius:30px;
+  background:linear-gradient(90deg,#ff8bd8,#c77dff);
+  color:#fff;
+  font-size:15px;
+  cursor:pointer;
+  box-shadow:0 0 18px rgba(255,150,220,.7);
+}
+
+.music-box{
+  margin-top:14px;
+  text-align:center;
+}
+
+.music-box label{
+  display:block;
+  margin-bottom:6px;
+  font-size:13px;
+  opacity:.85;
+}
+
+.wall{
+  margin-top:22px;
+  max-height:300px;
+  overflow-y:auto;
+}
+
+.post{
+  background:rgba(255,255,255,0.1);
+  border-radius:18px;
+  padding:14px;
+  margin-bottom:14px;
+  animation:rise .5s ease;
+}
+
+.post p{
+  font-family:'Pacifico',cursive;
+  font-size:18px;
+}
+
+.react{
+  display:flex;
+  justify-content:space-between;
+  margin-top:8px;
+}
+
+.like{cursor:pointer;color:#ffb6e9;}
+
+@keyframes rise{
+  from{opacity:0;transform:translateY(18px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* Floating petals */
+.petal{
+  position:fixed;
+  top:-10%;
+  font-size:18px;
+  animation:fall linear infinite;
+  opacity:.8;
+}
+
+@keyframes fall{
+  from{transform:translateY(0) rotate(0deg);}
+  to{transform:translateY(120vh) rotate(360deg);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Unsent Love 💔</h1>
+  <div class="sub">Words written but never delivered…</div>
+
+  <!-- MUSIC UPLOAD -->
+  <div class="music-box">
+    <label>🎧 Add your own song</label>
+    <input type="file" accept="audio/*" onchange="loadSong(this)">
+    <button onclick="toggleMusic()">Play / Pause Music</button>
+  </div>
+
+  <input id="name" placeholder="Your name (or anonymous)">
+  <textarea id="text" placeholder="Write what your heart never said..."></textarea>
+  <button onclick="send()">Release this feeling</button>
+
+  <div class="wall" id="wall"></div>
+</div>
+
+<audio id="music"></audio>
+
+<script>
+let wall=document.getElementById("wall");
+let music=document.getElementById("music");
+let data=JSON.parse(localStorage.getItem("unsentLove"))||[];
+
+function loadSong(input){
+  let file=input.files[0];
+  if(file){
+    music.src=URL.createObjectURL(file);
+    music.play();
+  }
+}
+
+function toggleMusic(){
+  if(!music.src) return alert("Upload a song first 🎵");
+  music.paused ? music.play() : music.pause();
+}
+
+function draw(){
+  wall.innerHTML="";
+  data.forEach((d,i)=>{
+    wall.innerHTML+=`
+      <div class="post">
+        <p>${d.text}</p>
+        <small>— ${d.name}</small>
+        <div class="react">
+          <span class="like" onclick="like(${i})">💔 ${d.like}</span>
+          <small>${d.time}</small>
+        </div>
+      </div>`;
+  });
+}
+
+function send(){
+  let name=document.getElementById("name").value||"Anonymous";
+  let text=document.getElementById("text").value;
+  if(!text.trim())return;
+
+  data.unshift({
+    name,text,like:0,
+    time:new Date().toLocaleString()
+  });
+
+  localStorage.setItem("unsentLove",JSON.stringify(data));
+  document.getElementById("text").value="";
+  draw();
+}
+
+function like(i){
+  data[i].like++;
+  localStorage.setItem("unsentLove",JSON.stringify(data));
+  draw();
+}
+
+/* petals */
+setInterval(()=>{
+  let p=document.createElement("div");
+  p.className="petal";
+  p.innerText="🌸";
+  p.style.left=Math.random()*100+"vw";
+  p.style.animationDuration=6+Math.random()*6+"s";
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),12000);
+},900);
+
+draw();
+</script>
+
+</body>
+</html>
